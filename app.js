@@ -356,7 +356,7 @@ function home() {
   const lk = window.SiriusStudentAccount?.summary?.();
   const num = (n) => n.toLocaleString("ru", { maximumFractionDigits: 2 });
   const lkText = lk
-    ? `<p>${lk.average === null ? "Оценок пока нет" : `Средний балл ${num(lk.average)}`}${lk.attendance === null ? "" : `, посещаемость ${lk.attendance}%`}</p>
+    ? `<p>${lk.average === null ? "Оценок пока нет" : `Средний балл ${lk.averages.map(item => `${num(item.average)}${lk.averages.length > 1 || item.scale !== 5 ? ` из ${item.scale}` : ""}`).join(" · ")}`}${lk.attendance === null ? "" : `, посещаемость ${lk.attendance}%`}</p>
        ${lk.recent.length ? `<div class="lk-chips">${lk.recent.slice(0, 8).reverse().map((m) => `<span class="lk-grade g-${lk.tone(m.grade)}" title="${esc(m.subject)}">${esc(String(m.grade))}</span>`).join("")}</div>` : ""}`
     : `<p>Оценки, посещаемость и домашние задания из ЛК Сириуса</p><span class="study-review-meta">Не подключён</span>`;
   app.innerHTML = `

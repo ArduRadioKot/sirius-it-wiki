@@ -281,8 +281,8 @@
       if (tab === 'grades') {
         const grades = records.filter(mark => mark.grade !== null);
         if (!grades.length) continue;
-        const average = grades.reduce((sum, mark) => sum + mark.grade, 0) / grades.length;
-        const block = section(root, name, 'Средний балл ' + average.toLocaleString('ru', { maximumFractionDigits: 2 }));
+        const averages = gradeAverages(grades);
+        const block = section(root, name, averages.map(item => `Средний балл ${averageLabel(item, averages.length > 1)}`).join(' · '));
         for (const mark of grades) row(block, String(mark.grade), [entryDetails(mark)]);
       } else if (tab === 'visits') {
         const measured = records.filter(mark => mark.absent !== null);
@@ -526,18 +526,31 @@
   }
 
   // ---------- Overview ----------
-  function scaleOf(marks) {
-    const top = Math.max(0, ...marks.map(m => m.grade));
-    return top <= 5 ? 5 : top <= 10 ? 10 : 100;
+  function scaleOf(grade) {
+    return grade <= 5 ? 5 : grade <= 10 ? 10 : 100;
   }
-  function tone(grade, scale) {
+  function tone(grade, scale = scaleOf(grade)) {
     const ratio = grade / scale;
     return ratio >= 0.85 ? 'a' : ratio >= 0.65 ? 'b' : ratio >= 0.45 ? 'c' : 'd';
   }
   const fmt = n => n.toLocaleString('ru', { maximumFractionDigits: 2, minimumFractionDigits: n % 1 ? 1 : 0 });
-  function chip(mark, scale) {
-    const el = node('span', String(mark.grade), 'lk-grade g-' + tone(mark.grade, scale));
-    el.title = entryDetails(mark);
+  function gradeAverages(marks) {
+    const groups = new Map();
+    for (const mark of marks) {
+      if (!Number.isFinite(mark.grade)) continue;
+      const scale = scaleOf(mark.grade);
+      const total = groups.get(scale) || { scale, sum: 0, count: 0 };
+      total.sum += mark.grade;
+      total.count++;
+      groups.set(scale, total);
+    }
+    return [...groups.values()].sort((a, b) => a.scale - b.scale)
+      .map(({ scale, sum, count }) => ({ scale, average: sum / count, count }));
+  }
+  const averageLabel = (item, showScale = false) => `${fmt(item.average)}${showScale || item.scale !== 5 ? ` из ${item.scale}` : ''}`;
+  function chip(mark) {
+    const el = node('span', String(mark.grade), 'lk-grade g-' + tone(mark.grade));
+    el.title = `${mark.grade} из ${scaleOf(mark.grade)} · ${entryDetails(mark)}`;
     return el;
   }
   function metric(root, value, caption, extra = '') {
@@ -553,13 +566,16 @@
       return;
     }
     const graded = marks.filter(m => m.grade !== null);
-    const scale = scaleOf(graded);
+    const averages = gradeAverages(graded);
     const measured = marks.filter(m => m.absent !== null);
     const missed = measured.filter(m => m.absent).length;
-    const average = graded.length ? graded.reduce((s, m) => s + m.grade, 0) / graded.length : null;
     const summary = node('div', '', 'lk-summary');
-    const avgBox = metric(summary, average === null ? '—' : fmt(average), 'средний балл', average === null ? '' : 'is-lead g-' + tone(average, scale));
-    avgBox.style.setProperty('--ratio', average === null ? 0 : (average / scale).toFixed(3));
+    if (!averages.length) metric(summary, '—', 'средний балл');
+    for (const item of averages) {
+      const avgBox = metric(summary, fmt(item.average), averages.length > 1 || item.scale !== 5 ? `средний балл из ${item.scale}` : 'средний балл',
+        'is-lead g-' + tone(item.average, item.scale));
+      avgBox.style.setProperty('--ratio', (item.average / item.scale).toFixed(3));
+    }
     metric(summary, measured.length ? Math.round((measured.length - missed) / measured.length * 100) + '%' : '—', 'посещаемость');
     metric(summary, String(graded.length), 'оценок');
     metric(summary, String(missed), 'пропусков');
@@ -572,7 +588,8 @@
       bar.setAttribute('role', 'img');
       bar.setAttribute('aria-label', 'Распределение оценок: ' + [...counts.entries()].sort((a, b) => b[0] - a[0]).map(([g, c]) => `${g} — ${c}`).join(', '));
       for (const [g, c] of [...counts.entries()].sort((a, b) => b[0] - a[0])) {
-        const seg = node('span', '', 'g-' + tone(g, scale));
+        const seg = node('span', '', 'g-' + tone(g));
+        seg.title = `${g} из ${scaleOf(g)} · ${c}`;
         seg.style.flexGrow = c;
         seg.append(node('b', String(g)), node('i', String(c)));
         bar.append(seg);
@@ -589,20 +606,26 @@
     list.classList.add('lk-subjects');
     const rows = [...subjects.entries()].map(([name, records]) => {
       const grades = records.filter(m => m.grade !== null);
-      const avg = grades.length ? grades.reduce((s, m) => s + m.grade, 0) / grades.length : null;
+      const averages = gradeAverages(grades);
       const seen = records.filter(m => m.absent !== null);
       const rate = seen.length ? Math.round(seen.filter(m => !m.absent).length / seen.length * 100) : null;
-      return { name, grades, avg, rate };
-    }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.name.localeCompare(b.name, 'ru'));
+      return { name, grades, averages, rate };
+    }).sort((a, b) => {
+      const first = a.averages[0], second = b.averages[0];
+      return (first?.scale ?? Infinity) - (second?.scale ?? Infinity)
+        || (second?.average ?? -1) - (first?.average ?? -1) || a.name.localeCompare(b.name, 'ru');
+    });
     for (const subject of rows) {
       const item = node('a', '', 'lk-subject');
       item.href = '#/study/account?tab=grades' + (demo ? '&demo=1' : '');
       const head = node('div', '', 'lk-subject-head');
       head.append(node('strong', subject.name));
-      const avg = node('span', subject.avg === null ? '—' : fmt(subject.avg), 'lk-avg' + (subject.avg === null ? '' : ' g-' + tone(subject.avg, scale)));
-      head.append(avg);
+      if (!subject.averages.length) head.append(node('span', '—', 'lk-avg'));
+      for (const item of subject.averages) {
+        head.append(node('span', averageLabel(item, subject.averages.length > 1), 'lk-avg g-' + tone(item.average, item.scale)));
+      }
       const chips = node('div', '', 'lk-chips');
-      for (const mark of subject.grades.slice(0, 10).reverse()) chips.append(chip(mark, scale));
+      for (const mark of subject.grades.slice(0, 10).reverse()) chips.append(chip(mark));
       if (!subject.grades.length) chips.append(node('span', 'Оценок пока нет', 'journal-meta'));
       const meta = node('span', subject.rate === null ? '' : `посещаемость ${subject.rate}%`, 'lk-subject-meta');
       item.append(head, chips, meta);
@@ -617,7 +640,7 @@
         const rowEl = node('div', '', 'lk-recent-row');
         const text = node('div');
         text.append(node('strong', mark.subject), node('span', [label(mark.date), mark.kind, mark.topic].filter(Boolean).join(' · ')));
-        rowEl.append(chip(mark, scale), text);
+        rowEl.append(chip(mark), text);
         block.append(rowEl);
       }
     }
@@ -628,15 +651,16 @@
     const marks = data.journal?.value;
     if (!marks) return null;
     const graded = marks.filter(m => m.grade !== null);
-    const scale = scaleOf(graded);
+    const averages = gradeAverages(graded);
     const measured = marks.filter(m => m.absent !== null);
     return {
-      average: graded.length ? graded.reduce((s, m) => s + m.grade, 0) / graded.length : null,
+      average: averages[0]?.average ?? null,
+      averages,
       attendance: measured.length ? Math.round(measured.filter(m => !m.absent).length / measured.length * 100) : null,
       latest: graded[0] || null,
       recent: graded.slice(0, 12).map(m => ({ grade: m.grade, subject: m.subject, date: m.date })),
-      scale,
-      tone: grade => tone(grade, scale),
+      scale: averages[0]?.scale ?? 5,
+      tone,
       at: data.journal.at || null,
     };
   }

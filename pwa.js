@@ -6,7 +6,7 @@
   const updateStatus = document.getElementById('updateStatus');
   if (window.Capacitor?.isNativePlatform?.()) {
     button.hidden = true;
-    if (versionEl) versionEl.textContent = window.Capacitor.getPlatform() === 'ios' ? 'iOS 1.5.8' : 'Android 1.2.9';
+    if (versionEl) versionEl.textContent = window.Capacitor.getPlatform() === 'ios' ? 'iOS 1.5.9' : 'Android 1.2.10';
     if (updateButton) {
       updateButton.disabled = false;
       updateButton.textContent = 'Обновить материалы и расписание';
