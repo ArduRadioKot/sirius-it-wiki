@@ -233,7 +233,7 @@
       if (nextVersion) rememberVersion(nextVersion);
 
       await Promise.allSettled(
-        ['index.html', 'pwa.js', 'app.js', 'schedule.js', 'schedule-source.js', 'styles.css', 'theme.js', 'data/schedule.json'].map(
+        ['index.html', 'pwa.js', 'app.js', 'student-account.js', 'account-schedule.js', 'schedule.js', 'schedule-source.js', 'styles.css', 'glass.css', 'theme.js', 'data/schedule.json'].map(
           (file) => fetchFresh(file),
         ),
       );

@@ -374,7 +374,7 @@
   // ---------- One-click import from lks.siriusuniversity.ru ----------
   // Runs on the university site as a bookmarklet: it reads the account pages
   // with the student's own session and hands only the needed fragments to the wiki.
-  function bridge(wiki) {
+  function bridge(wiki, homeScreen) {
     if (location.origin !== 'https://lks.siriusuniversity.ru') {
       alert('Откройте lks.siriusuniversity.ru, войдите и нажмите закладку ещё раз.');
       return;
@@ -382,7 +382,14 @@
     document.getElementById('sirius-wiki-bridge')?.remove();
     const box = document.createElement('div');
     box.id = 'sirius-wiki-bridge';
-    box.style.cssText = 'position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:320px;padding:18px;border-radius:22px;background:rgba(4,34,38,.92);backdrop-filter:blur(16px);color:#e8fbfa;font:14px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35)';
+    box.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:min(340px,100% - 24px);padding:16px;border-radius:22px;background:rgba(4,34,38,.95);color:#e8fbfa;font:14px/1.45 system-ui,sans-serif';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Закрыть');
+    close.style.cssText = 'float:right;background:none;border:0;color:inherit;font:24px/1 system-ui;padding:0 0 8px 10px';
+    close.onclick = () => box.remove();
+    box.append(close);
     const text = document.createElement('p');
     text.style.margin = '0 0 12px';
     text.textContent = 'Собираем данные из личного кабинета…';
@@ -390,16 +397,42 @@
     document.body.append(box);
     const names = { journal: ['/journal/list', 'journal-list'], trajectory: ['/student/trajectory', 'trajectory'], dashboard: ['/dashboard', 'user-notifications-menu'] };
     const pages = {};
+    const request = async path => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+        return response.ok ? await response.text() : '';
+      } finally { clearTimeout(timer); }
+    };
+    const collect = (doc, key, name) => {
+      for (const element of doc.querySelectorAll('[wire\\:initial-data]')) {
+        let state;
+        try { state = JSON.parse(element.getAttribute('wire:initial-data')); } catch { continue; }
+        if (state?.fingerprint?.name !== name) continue;
+        const data = {};
+        const part = document.createElement('div');
+        if (key === 'dashboard') {
+          for (const node of element.querySelectorAll('[wire\\:click^="openNotification"]')) part.append(node.cloneNode(true));
+          for (const node of doc.querySelectorAll('a[href*="/news/show/"]')) part.append(node.cloneNode(true));
+        } else {
+          const field = key === 'journal' ? 'grades' : 'semesters';
+          const value = state.serverMemo?.data?.[field];
+          if (!value || typeof value !== 'object') continue;
+          data[field] = value;
+        }
+        part.setAttribute('wire:initial-data', JSON.stringify({ fingerprint: { name }, serverMemo: { data } }));
+        pages[key] = part.outerHTML;
+        return;
+      }
+    };
     const jobs = Object.entries(names).map(async ([key, [path, name]]) => {
-      const html = await (await fetch(path, { credentials: 'same-origin' })).text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const element = [...doc.querySelectorAll('[wire\\:initial-data]')].find(el => {
-        try { return JSON.parse(el.getAttribute('wire:initial-data')).fingerprint.name === name; } catch { return false; }
-      });
-      if (!element) return;
-      let out = element.outerHTML;
-      if (key === 'dashboard') out += [...doc.querySelectorAll('a[href*="/news/show/"]')].map(a => a.outerHTML).join('');
-      pages[key] = out;
+      try {
+        const html = await request(path);
+        if (html) collect(new DOMParser().parseFromString(html, 'text/html'), key, name);
+      } finally {
+        if (!pages[key] && location.pathname === path) collect(document, key, name);
+      }
     });
     let personal;
     jobs.push((async () => {
@@ -410,43 +443,73 @@
       day.setUTCDate(day.getUTCDate() + 6);
       const period = { from, to: day.toISOString().slice(0, 10) };
       const params = new URLSearchParams({ ...period, lectures: 0, seminars: 0, practices: 0, laboratories: 0, exams: 0, other: 0 });
-      const result = await fetch('/schedule/export/students?' + params, { credentials: 'same-origin', cache: 'no-store' });
-      if (!result.ok) return;
-      const calendar = await result.text();
+      const calendar = await request('/schedule/export/students?' + params);
       if (/^\s*BEGIN:VCALENDAR/i.test(calendar) && calendar.length <= 2 * 1024 * 1024) personal = { period, calendar };
     })());
     Promise.allSettled(jobs).then(() => {
       const count = Object.keys(pages).length + Number(Boolean(personal));
-      text.textContent = count ? 'Готово. Можно открыть данные в вики.' : 'Данных не нашли. Проверьте, что вы вошли в личный кабинет.';
+      const instruction = homeScreen ? 'Скопируйте оценки и вернитесь в вики.' : 'Нажмите «Открыть в вики».';
+      text.textContent = pages.journal ? 'Журнал готов. ' + instruction
+        : 'Журнал не загрузился. Войдите в ЛК, откройте «Электронный журнал» и снова нажмите закладку.';
       if (!count) return;
       const payload = { type: 'sirius-lk', pages, personal, at: Date.now() };
       const button = (label, onClick) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.textContent = label;
-        b.style.cssText = 'margin:0 8px 0 0;padding:10px 16px;border:0;border-radius:999px;background:#05dbd0;color:#032a30;font:600 14px system-ui,sans-serif;cursor:pointer';
+        b.style.cssText = 'margin:4px 6px 0 0;padding:12px;border:0;border-radius:999px;background:#05dbd0;color:#032a30;font:600 14px system-ui,sans-serif;cursor:pointer';
         b.onclick = onClick;
         box.append(b);
       };
+      button('Скопировать', async () => {
+        const value = JSON.stringify(payload);
+        try {
+          await navigator.clipboard.writeText(value);
+          text.textContent = 'Готово. Вернитесь в вики и вставьте оценки.';
+        } catch {
+          text.textContent = 'Скопируйте выделенный текст и вставьте его в вики.';
+          const field = box.querySelector('textarea') || document.createElement('textarea');
+          field.readOnly = true;
+          field.style.cssText = 'display:block;width:100%;margin-top:10px;font-size:16px;color:black;background:white';
+          field.value = value;
+          box.append(field);
+          field.focus();
+          field.select();
+        }
+      });
+      if (homeScreen) return;
       button('Открыть в вики', () => {
         const target = window.open(wiki, '_blank');
         if (!target) { text.textContent = 'Браузер не открыл окно. Нажмите «Скопировать».'; return; }
         const origin = new URL(wiki).origin;
-        let tries = 0;
-        const timer = setInterval(() => { try { target.postMessage(payload, origin); } catch {} if (++tries > 40) clearInterval(timer); }, 500);
-        addEventListener('message', event => {
-          if (event.source !== target || event.data?.type !== 'sirius-lk-done') return;
+        const send = () => target.postMessage(payload, origin);
+        const stop = () => {
           clearInterval(timer);
+          removeEventListener('message', receive);
+        };
+        const receive = event => {
+          if (event.origin !== origin || event.source !== target) return;
+          if (event.data?.type === 'sirius-lk-ready') send();
+          if (event.data?.type !== 'sirius-lk-done') return;
+          stop();
           text.textContent = event.data.ok ? 'Данные в вики. Эту вкладку можно закрыть.' : 'Вики не смогла прочитать данные.';
-        });
-      });
-      button('Скопировать', async () => {
-        try { await navigator.clipboard.writeText(JSON.stringify(payload)); text.textContent = 'Скопировано. В вики нажмите «Вставить из буфера».'; }
-        catch { text.textContent = 'Не получилось скопировать.'; }
+        };
+        let tries = 0;
+        const timer = setInterval(() => {
+          if (target.closed || ++tries > 40) {
+            stop();
+            text.textContent = 'Вики не ответила. Нажмите «Скопировать» и вставьте данные в вики.';
+          } else send();
+        }, 500);
+        addEventListener('message', receive);
       });
     }).catch(() => { text.textContent = 'Не удалось открыть страницы личного кабинета.'; });
   }
   const wikiAccountUrl = () => location.origin + location.pathname + '#/study/account';
-  const bookmarklet = () => 'javascript:' + encodeURIComponent(`(${bridge.toString()})(${JSON.stringify(wikiAccountUrl())})`);
+  const bookmarklet = () => {
+    const code = bridge.toString().replace(/\s*\n\s*/g, ' ');
+    return 'javascript:' + encodeURIComponent(`(${code})(${JSON.stringify(wikiAccountUrl())},${isIOS && standalone()})`);
+  };
 
   const currentGroup = () => window.SiriusSchedule?.group?.() || '';
   let redraw = () => {};
@@ -466,24 +529,44 @@
     if (replace) for (const key of Object.keys(sources)) delete data[key];
     Object.assign(data, incoming);
     if (loaded.length) save();
-    redraw();
     return { loaded, failed };
   }
+  let transferMessage = '';
+  if (!nativeAccount) {
+    // “Открыть в вики” can land in a new Safari tab while the first one stays open.
+    addEventListener('storage', event => {
+      if (event.key !== STORE || demo || !remember()) return;
+      let saved;
+      try { saved = JSON.parse(event.newValue); } catch { return; }
+      for (const key of Object.keys(data)) delete data[key];
+      restore(saved);
+      transferMessage = '';
+      redraw();
+      window.SiriusSchedule?.personalChanged?.();
+    });
+  }
   function importTransfer(payload) {
-    const grades = importPages(payload.pages).loaded.length > 0;
+    const { loaded } = importPages(payload.pages);
     const period = payload.personal?.period;
     const week = personalSource?.parse(payload.personal?.calendar, period);
     if (week) {
       window.SiriusSchedule?.preferPersonal?.();
       updatePersonalWeek(period, week);
     }
-    if (grades || week) redraw();
-    return grades || Boolean(week);
+    if (!loaded.length && !week) return false;
+    transferMessage = loaded.includes('journal') ? ''
+      : 'Оценки не обновились. Откройте электронный журнал в ЛК и нажмите закладку ещё раз.';
+    redraw();
+    return true;
   }
   addEventListener('message', event => {
     if (nativeAccount || event.origin !== origin || event.data?.type !== 'sirius-lk') return;
     event.source?.postMessage({ type: 'sirius-lk-done', ok: importTransfer(event.data) }, origin);
   });
+  // Safari can suspend the sending tab's interval as soon as the wiki opens.
+  if (!nativeAccount && location.hash.startsWith('#/study/account')) {
+    window.opener?.postMessage({ type: 'sirius-lk-ready' }, origin);
+  }
 
   function syncAndroid(signIn = false) {
     if (nativeClearing || nativeSync) return nativeSync;
@@ -696,9 +779,6 @@
       revisions[key] = (revisions[key] || 0) + 1;
       loaded.push(key);
     }
-    if (replace && !loaded.includes('journal')) return { loaded: [], failed };
-    if (replace) for (const key of Object.keys(sources)) delete data[key];
-    Object.assign(data, incoming);
     if (loaded.length) save();
     return loaded;
   }
@@ -731,26 +811,35 @@
   const ua = String(navigator.userAgent || '');
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
-  const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
+  const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
   let device = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
   const devices = { ios: 'iPhone', android: 'Android', desktop: 'Компьютер' };
+
+  function iphoneSteps() {
+    const action = standalone()
+      ? 'Скопируйте данные и вставьте их сюда.'
+      : 'Выберите «Открыть в вики» или скопируйте данные и вставьте их сюда.';
+    return `<p>В журнале откройте закладку «Оценки». ${action}</p>
+    <div class="lk-quick">
+      <a class="lk-button is-primary" href="${origin}/journal/list" target="_blank" rel="noopener noreferrer">Открыть журнал</a>
+      <button type="button" class="lk-button" data-lk-paste>Вставить оценки</button>
+    </div>
+    <details class="lk-setup" ${data.journal ? '' : 'open'}>
+      <summary>Как добавить закладку в Safari</summary>
+      <p>В Safari нажмите «Поделиться» → «Добавить закладку». Назовите её «Оценки».</p>
+      <button type="button" class="lk-button" data-lk-copy>Скопировать код закладки</button>
+      <p>В «Закладках» нажмите «Править» → «Оценки». Вставьте код вместо адреса и сохраните.</p>
+    </details>`;
+  }
 
   function steps() {
     const open = `<a class="lk-button" href="${origin}/dashboard" target="_blank" rel="noopener noreferrer">Открыть ЛК</a>`;
     const copy = '<button type="button" class="lk-button is-primary" data-lk-copy>Скопировать код</button>';
     const paste = '<button type="button" class="lk-button" data-lk-paste>Вставить из буфера</button>';
-    const last = isIOS && standalone()
-      ? ['В окошке на сайте ЛК нажмите «Скопировать», вернитесь сюда и вставьте данные.', paste.replace('lk-button"', 'lk-button is-primary"')]
-      : ['В окошке на сайте ЛК нажмите «Открыть в вики» — оценки появятся на этой странице. Если вики не открылась, нажмите там «Скопировать», вернитесь сюда и вставьте данные.', paste];
+    const last = ['В окошке на сайте ЛК нажмите «Открыть в вики». Если вики не открылась, нажмите «Скопировать», вернитесь сюда и вставьте данные.', paste];
     if (device === 'desktop') return [
       ['Перетащите кнопку на панель закладок браузера. Панель показывается по Ctrl+Shift+B, на Mac — ⌘+Shift+B.', '<a class="lk-button is-primary lk-bookmarklet" data-lk-bookmarklet>Оценки → Вики</a>'],
       ['Откройте ЛК, войдите и нажмите эту закладку.', open],
-      last,
-    ];
-    if (device === 'ios') return [
-      ['Скопируйте код закладки.', copy],
-      ['В Safari нажмите «Поделиться» → «Добавить закладку» и сохраните. Затем откройте «Закладки» → «Править», выберите её и вставьте код вместо адреса.', ''],
-      ['Откройте ЛК в Safari, войдите, откройте «Закладки» и нажмите сохранённую.', open],
       last,
     ];
     return [
@@ -763,7 +852,7 @@
 
   function render(app, params, getSchedule) {
     const schedule = getSchedule();
-    const tab = Object.hasOwn(tabs, params.get('tab')) ? params.get('tab') : 'overview';
+    const tab = Object.prototype.hasOwnProperty.call(tabs, params.get('tab')) ? params.get('tab') : 'overview';
     if (demo && params.get('demo') !== '1') stopDemo();
     const connected = () => Object.keys(data).length > 0;
     app.innerHTML = `<section class="page student-account">
@@ -780,18 +869,17 @@
         <h2 data-lk-connect-title></h2>
         ${nativeAccount ? `<p class="lk-lead">Войдите на официальной странице Сириуса. Вики загрузит персональное расписание, журнал, учебную траекторию и уведомления. Сохранённые данные доступны без сети.</p>
         <button type="button" class="lk-button is-primary" data-native-login>Войти в ЛК</button>
-        <div class="lk-connect-foot" data-lk-connect-foot></div>` : `<p class="lk-lead">Сайт ЛК не отдаёт оценки другим сайтам, поэтому их переносит закладка в вашем браузере. Пароль вы вводите только на lks.siriusuniversity.ru, оценки остаются на этом устройстве.</p>
+        <div class="lk-connect-foot" data-lk-connect-foot></div>` : `<p class="lk-lead">Войдите на lks.siriusuniversity.ru в ${isIOS ? 'Safari' : 'браузере'}.</p>
         <div class="lk-devices" role="group" aria-label="Устройство"></div>
-        <ol class="lk-steps"></ol>
-        <p class="lk-status" data-lk-status role="status"></p>
+        <div data-lk-steps></div>
         <details class="lk-files">
-          <summary>Не получается? Загрузите страницу файлом</summary>
-          <p class="journal-meta">Войдите в ЛК и сохраните страницу «Электронный журнал»: на компьютере — «Сохранить как», на iPhone — «Поделиться» → «Параметры» → «Веб-архив» → «Сохранить в Файлы». Затем выберите файл здесь. Так же можно добавить «Учебную траекторию» и главную ЛК.</p>
+          <summary>${isIOS ? 'Загрузить без закладки' : 'Загрузить страницу из файла'}</summary>
+          <p class="journal-meta">${isIOS ? 'Откройте журнал в Safari. Нажмите «Поделиться» → «Параметры» → «Веб-архив» → «Сохранить в Файлы».' : 'Войдите в ЛК и сохраните страницу «Электронный журнал» через «Сохранить как».'} Выберите файл здесь. Оценки останутся на этом устройстве.</p>
           <input type="file" multiple accept=".html,.htm,.mhtml,.mht,.webarchive,text/html" aria-label="Сохранённые страницы ЛК">
         </details>
         <div class="lk-connect-foot" data-lk-connect-foot></div>`}
       </section>
-      ${nativeAccount ? '<p class="lk-status" data-lk-status role="status"></p>' : ''}
+      <p class="lk-status" data-lk-status role="status"></p>
       <nav class="journal-tabs" aria-label="Разделы личного кабинета" hidden></nav>
       <label class="journal-semester" hidden>Семестр <select></select></label>
       <div data-journal-content></div>
@@ -819,6 +907,7 @@
 
     function drawSteps() {
       const box = $('.lk-devices');
+      box.hidden = isIOS;
       box.replaceChildren();
       for (const [key, title] of Object.entries(devices)) {
         const button = node('button', title);
@@ -827,7 +916,10 @@
         button.onclick = () => { device = key; drawSteps(); };
         box.append(button);
       }
-      $('.lk-steps').innerHTML = steps().map(([text, action]) => `<li><span>${text}</span>${action ? `<div class="lk-step-action">${action}</div>` : ''}</li>`).join('');
+      $('[data-lk-steps]').innerHTML = device === 'ios' ? iphoneSteps()
+        : '<ol class="lk-steps">' + steps().map(([text, action]) => `<li><span>${text}</span>${action ? `<div class="lk-step-action">${action}</div>` : ''}</li>`).join('') + '</ol>';
+      $('.lk-head .lk-quick')?.remove();
+      if (isIOS && data.journal && !demo) $('[data-lk-refresh]').before($('.lk-quick'));
       const mark = $('[data-lk-bookmarklet]');
       if (mark) {
         mark.href = bookmarklet();
@@ -835,42 +927,65 @@
       }
       const copy = $('[data-lk-copy]');
       if (copy) copy.onclick = async () => {
-        try { await navigator.clipboard.writeText(decodeURIComponent(bookmarklet())); status.textContent = 'Код скопирован. Теперь создайте закладку и вставьте его вместо адреса.'; }
-        catch { status.textContent = 'Браузер не дал скопировать код. Откройте вики в Safari или Chrome и попробуйте ещё раз.'; }
+        const code = bookmarklet();
+        try {
+          await navigator.clipboard.writeText(code);
+          copy.textContent = 'Код скопирован';
+          $('[data-lk-code]')?.remove();
+        } catch {
+          const field = $('[data-lk-code]') || node('textarea', '', 'lk-paste-field');
+          field.dataset.lkCode = '';
+          field.readOnly = true;
+          field.value = code;
+          field.setAttribute('aria-label', 'Код закладки');
+          copy.after(field);
+          field.focus();
+          field.select();
+          copy.textContent = 'Скопируйте выделенный код';
+        }
       };
       const paste = $('[data-lk-paste]');
       const accept = text => {
         let payload;
-        try { payload = JSON.parse(text); } catch { payload = null; }
-        if (payload?.type !== 'sirius-lk') { status.textContent = 'Это не данные из закладки. Нажмите «Скопировать» на сайте ЛК и вставьте ещё раз.'; return; }
-        if (!importTransfer(payload)) status.textContent = 'В скопированных данных ничего не нашлось. Откройте ЛК и запустите закладку ещё раз.';
+        try { payload = JSON.parse(text.trim()); } catch { return false; }
+        return payload?.type === 'sirius-lk' && importTransfer(payload);
       };
       if (paste) paste.onclick = async () => {
-        try { accept(await navigator.clipboard.readText()); }
-        catch {
-          // Some browsers do not let a page read the clipboard: offer a field to paste into by hand.
-          if (!paste.parentElement.querySelector('textarea')) {
-            const field = node('textarea', '', 'lk-paste-field');
-            field.rows = 3;
-            field.placeholder = 'Вставьте скопированные данные сюда';
-            field.setAttribute('aria-label', 'Данные из закладки');
-            field.oninput = () => { if (field.value.trim()) accept(field.value); };
-            paste.parentElement.append(field);
-            field.focus();
-          }
-          status.textContent = 'Браузер не дал прочитать буфер. Вставьте данные в поле вручную.';
+        let text = '';
+        try { text = await navigator.clipboard.readText(); } catch {}
+        if (!page.isConnected || accept(text)) return;
+        // Safari may resolve readText() to an empty string instead of rejecting.
+        let field = $('[data-lk-manual]');
+        if (!field) {
+          field = node('textarea', '', 'lk-paste-field');
+          field.dataset.lkManual = '';
+          field.rows = 2;
+          field.placeholder = 'Вставьте данные из журнала';
+          field.setAttribute('aria-label', 'Данные из закладки');
+          field.setAttribute('autocorrect', 'off');
+          field.autocapitalize = 'off';
+          field.spellcheck = false;
+          field.oninput = () => {
+            if (field.value.trim() && !accept(field.value)) {
+              field.value = '';
+              status.textContent = 'В журнале нажмите закладку «Оценки», затем «Скопировать».';
+            }
+          };
+          paste.parentElement.append(field);
         }
+        status.textContent = 'Удерживайте поле и нажмите «Вставить». Нужны данные из журнала.';
+        field.focus();
       };
     }
 
     const draw = () => {
       if (!page.isConnected) return;
       const ready = connected();
-      const stamp = demo ? 0 : Math.max(0, ...Object.values(data).map(entry => entry.at || 0));
+      const stamp = demo ? 0 : data.journal?.at || Math.max(0, ...Object.values(data).map(entry => entry.at || 0));
       $('[data-lk-updated]').textContent = stamp ? 'Обновлено ' + new Date(stamp).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
       $('[data-lk-demo-bar]').hidden = !demo;
       $('[data-lk-refresh]').hidden = !ready || demo;
-      $('[data-lk-refresh]').textContent = connectOpen ? 'Скрыть' : 'Обновить оценки';
+      $('[data-lk-refresh]').textContent = connectOpen ? 'Скрыть' : isIOS && data.journal ? 'Как обновить оценки?' : 'Обновить оценки';
       if (nativeAccount) {
         const refresh = $('[data-lk-refresh]');
         refresh.textContent = nativeNeedsLogin ? 'Войти снова' : 'Обновить оценки';
@@ -881,7 +996,7 @@
       }
       $('[data-lk-data]').hidden = !ready || demo;
       connect.hidden = ready && !connectOpen;
-      $('[data-lk-connect-title]').textContent = ready ? 'Обновить оценки' : 'Подключите ЛК, чтобы видеть оценки';
+      $('[data-lk-connect-title]').textContent = ready ? 'Обновить оценки' : 'Подключить журнал';
       const foot = $('[data-lk-connect-foot]');
       foot.replaceChildren();
       if (!ready) {
@@ -933,6 +1048,8 @@
       personalNeedsLogin = Boolean(nativeAccount);
       resetPersonalSchedule({ persist: false });
       storage.drop(STORE);
+      transferMessage = '';
+      if (!nativeAccount) drawSteps();
       connectOpen = false;
       draw();
       if (!nativeAccount) status.textContent = 'Оценки удалены с этого устройства.';
@@ -951,7 +1068,11 @@
         try { for (const key of importFileText(await fileText(file))) loaded.add(key); } catch {}
       }
       if (!page.isConnected) return;
-      if (demo === false && loaded.size) connectOpen = false;
+      if (loaded.size) {
+        connectOpen = false;
+        transferMessage = '';
+        drawSteps();
+      }
       draw();
       status.textContent = loaded.size
         ? 'Загружено: ' + [...loaded].map(key => sources[key].title).join(', ') + '.'
@@ -961,6 +1082,10 @@
       if (!page.isConnected) return;
       connectOpen = false;
       if (location.hash.includes('demo=1')) { location.hash = '#/study/account'; return; }
+      if (!nativeAccount) {
+        status.textContent = transferMessage;
+        drawSteps();
+      }
       draw();
     };
     if (nativeAccount) {
@@ -968,7 +1093,10 @@
         const at = data.journal?.at;
         if (page.isConnected && !demo && !nativeNeedsLogin && at && Date.now() - at > 15 * 60_000 && navigator.onLine) syncAndroid();
       });
-    } else drawSteps();
+    } else {
+      status.textContent = transferMessage;
+      drawSteps();
+    }
     draw();
     refreshSession = () => { if (tab === 'session' && page.isConnected) draw(); };
   }

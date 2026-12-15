@@ -48,3 +48,60 @@ test('an all-hundred-point journal and an empty journal keep valid summaries', (
   assert.equal(empty.average, null);
   assert.deepEqual(averages(empty), []);
 });
+
+function safariAccount() {
+  const events = {}, store = new Map(), sent = [];
+  const opener = { postMessage: (message, origin) => sent.push({ ...message, origin }) };
+  const context = {
+    localStorage: {
+      getItem: key => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+      removeItem: key => store.delete(key),
+    },
+    location: { hash: '#/study/account' }, navigator: { userAgent: 'iPhone' }, opener,
+    addEventListener: (name, callback) => { events[name] = callback; },
+    document: {
+      createElement(tag) {
+        assert.equal(tag, 'template');
+        const template = {};
+        template.content = { querySelectorAll: () => [{ getAttribute: () => template.innerHTML }] };
+        return template;
+      },
+    },
+  };
+  context.window = context;
+  vm.runInNewContext(source, context);
+  return { events, store, sent, opener, account: context.SiriusStudentAccount };
+}
+
+test('Safari can request a transfer without waiting for a background tab timer', () => {
+  const { events, sent, opener, store, account } = safariAccount();
+  const origin = 'https://lks.siriusuniversity.ru';
+  assert.deepEqual(sent, [{ type: 'sirius-lk-ready', origin }]);
+  const discipline = { discipline: 'Алгебра', grades: [5, 4, 100].map(grade_as_long => ({ grade_as_long })) };
+  const grades = { 2026: { '2026-12-15': { disciplines: [discipline] } } };
+  const journal = JSON.stringify({ fingerprint: { name: 'journal-list' }, serverMemo: { data: { grades } } });
+  const data = { type: 'sirius-lk', pages: { journal } };
+  events.message({ data, origin: 'https://other.example', source: opener });
+  assert.equal(account.summary(), null);
+  events.message({ data, origin, source: opener });
+  assert.deepEqual(sent.at(-1), { type: 'sirius-lk-done', ok: true, origin });
+  assert.deepEqual(averages(account.summary()).map(item => item.average), [4.5, 100]);
+  const saved = store.get('sirius-lk');
+  assert.equal(JSON.parse(saved).journal.value.length, 3);
+  events.message({ data: { ...data, pages: { journal: 'login page' } }, origin, source: opener });
+  assert.equal(sent.at(-1).ok, false);
+  assert.equal(store.get('sirius-lk'), saved);
+});
+
+test('existing Safari tab picks up a saved journal and its removal in another tab', () => {
+  const { events, account } = safariAccount();
+  const key = 'sirius-lk';
+  const newValue = JSON.stringify({ journal: { value: [mark(5), mark(4), mark(100)] } });
+  events.storage({ key, newValue });
+  assert.deepEqual(averages(account.summary()).map(item => item.average), [4.5, 100]);
+  events.storage({ key, newValue: 'invalid' });
+  assert.equal(account.summary().average, 4.5);
+  events.storage({ key, newValue: null });
+  assert.equal(account.summary(), null);
+});

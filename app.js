@@ -327,13 +327,15 @@ async function loadGeneratedIndex() {
   return data;
 }
 
+const independentRoute = () => /^#\/(?:schedule|study\/account)(?:[/?]|$)/.test(location.hash);
+
 async function loadIndex() {
   try {
     index = await loadGeneratedIndex();
   } catch (err) {
     console.error(err);
-    // The schedule may already be on screen and does not need the index.
-    if (location.hash.startsWith("#/schedule")) return;
+    // Both the journal and the schedule work without the article index.
+    if (independentRoute()) return;
     app.innerHTML = `
       <section class="article-page">
         <h1>Не удалось загрузить базу статей</h1>
@@ -354,9 +356,14 @@ function home() {
     .sort((a, b) => b.day.localeCompare(a.day) || a.title.localeCompare(b.title, "ru"))
     .slice(0, 6);
   const lk = window.SiriusStudentAccount?.summary?.();
+  // Safari can still have the single-average account module during a site update.
+  const averages = lk?.averages ?? (Number.isFinite(lk?.average) ? [{ average: lk.average, scale: lk.scale || 5 }] : []);
   const num = (n) => n.toLocaleString("ru", { maximumFractionDigits: 2 });
+  const averageText = averages.map(({ average, scale }) =>
+    num(average) + (averages.length > 1 || scale !== 5 ? ` из ${scale}` : "")
+  ).join(" · ");
   const lkText = lk
-    ? `<p>${lk.average === null ? "Оценок пока нет" : `Средний балл ${lk.averages.map(item => `${num(item.average)}${lk.averages.length > 1 || item.scale !== 5 ? ` из ${item.scale}` : ""}`).join(" · ")}`}${lk.attendance === null ? "" : `, посещаемость ${lk.attendance}%`}</p>
+    ? `<p>${averageText ? `Средний балл ${averageText}` : "Оценок пока нет"}${lk.attendance === null ? "" : `, посещаемость ${lk.attendance}%`}</p>
        ${lk.recent.length ? `<div class="lk-chips">${lk.recent.slice(0, 8).reverse().map((m) => `<span class="lk-grade g-${lk.tone(m.grade)}" title="${esc(m.subject)}">${esc(String(m.grade))}</span>`).join("")}</div>` : ""}`
     : `<p>Оценки, посещаемость и домашние задания из ЛК Сириуса</p><span class="study-review-meta">Не подключён</span>`;
   app.innerHTML = `
@@ -1104,8 +1111,12 @@ if (window.Capacitor?.isNativePlatform?.()) {
   window.addEventListener("sirius-widget-open", fromWidget);
   fromWidget();
 }
-if (location.hash.startsWith("#/schedule")) router();
+if (independentRoute()) router();
 else indexLoad.then(router, () => {});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === "sirius-lk" && app.querySelector(".home-lk")) home();
+});
 
 async function refreshIndexLists() {
   try {

@@ -326,7 +326,16 @@ body { font-family: var(--font); }
 .lk-steps li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 36px; bottom: 4px; width: 2px; background: var(--line); }
 .lk-steps li > span { display: block; max-width: 60ch; padding-top: 4px; }
 .lk-step-action { margin-top: 10px; }
-.lk-paste-field { display: block; width: 100%; max-width: 60ch; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--outline); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: 500 14px var(--font); resize: vertical; }
+.lk-setup { padding: 14px 0; border-top: 1px solid var(--line); }
+.lk-setup summary { cursor: pointer; font-weight: 700; }
+.lk-setup p, [data-lk-steps] > p { max-width: 60ch; margin: 12px 0; font-size: 15px; }
+.lk-setup p:last-child { margin-bottom: 0; }
+.lk-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; max-width: 420px; margin-bottom: 16px; }
+.lk-quick .lk-button { padding-inline: 8px; }
+.lk-quick textarea { grid-column: 1 / -1; }
+.lk-head .lk-quick { width: 100%; margin: 0; }
+.lk-head .lk-quick + button { width: auto; min-height: 32px; border: 0; background: none; padding: 0; color: var(--accent-dark); font-size: 14px; }
+.lk-paste-field { display: block; width: 100%; max-width: 60ch; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--outline); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: 500 16px var(--font); resize: vertical; }
 .lk-status { min-height: 1.5em; margin: 4px 0 10px; color: var(--accent-dark); font-weight: 700; }
 .lk-status:empty { display: none; }
 .lk-files { padding-top: 14px; border-top: 1px solid var(--line); }
