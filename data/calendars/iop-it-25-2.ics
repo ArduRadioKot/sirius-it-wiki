@@ -8,106 +8,91 @@ X-WR-TIMEZONE:Europe/Moscow
 REFRESH-INTERVAL;VALUE=DURATION:PT4H
 X-PUBLISHED-TTL:PT4H
 BEGIN:VEVENT
-UID:58391828734533ac5a12@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T054500Z
-DTEND:20261221T070500Z
-SUMMARY:Дискретная математика
-LOCATION:1.33К_2
-DESCRIPTION:ИОП-ИТ-25/2 · Кручинин Дмитрий Влади
- мирович\nЛекции\n
+UID:0da43b0a93669a4c361f@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270111T072000Z
+DTEND:20270111T084000Z
+SUMMARY:Олимпиадная информатика
+LOCATION:1\,29К_6
+DESCRIPTION:ИОП-ИТ-25/2 · Павловская Екатерина П
+ авловна\nЗачет\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
-DESCRIPTION:Дискретная математика
+DESCRIPTION:Олимпиадная информатика
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:8d6e03f2b934f99269c7@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T072000Z
-DTEND:20261221T084000Z
-SUMMARY:Дискретная математика
-LOCATION:Альфа 5.10
-DESCRIPTION:ИОП-ИТ-25/2 · Кручинин Дмитрий Влади
- мирович\nЛекции\n
+UID:f32c02de648fd28655ae@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270112T085500Z
+DTEND:20270112T101500Z
+SUMMARY:Математический анализ (Математика)
+LOCATION:1\,34К_1
+DESCRIPTION:ИОП-ИТ-25/2 · Гонгапшев Астемир Султ
+ анович\nЗачет дифференцированный\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
-DESCRIPTION:Дискретная математика
+DESCRIPTION:Математический анализ (Математик
+ а)
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:bab280db5283af198c6b@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T085500Z
-DTEND:20261221T101500Z
-SUMMARY:Иностранный язык
+UID:63838c2c729469192bd1@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270112T103000Z
+DTEND:20270112T115000Z
+SUMMARY:Математический анализ (Математика)
+LOCATION:1\,34К_1
+DESCRIPTION:ИОП-ИТ-25/2 · Гонгапшев Астемир Султ
+ анович\nЗачет дифференцированный\n
+BEGIN:VALARM
+TRIGGER:-PT10M
+ACTION:DISPLAY
+DESCRIPTION:Математический анализ (Математик
+ а)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f3717eb83609f04e7e4e@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270113T072000Z
+DTEND:20270113T084000Z
+SUMMARY:Языковой клуб
 LOCATION:1.32К_3
-DESCRIPTION:ИОП-ИТ-25/2 · \nПрактические занятия\
- n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Иностранный язык
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:7d3f23afda5f6b43bed3@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T085500Z
-DTEND:20261221T101500Z
-SUMMARY:Иностранный язык
-LOCATION:Альфа 5.4
-DESCRIPTION:ИОП-ИТ-25/2 · Карагозян Лиана Дигран
- овна\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Иностранный язык
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:388a97237d1dcaa33dac@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T085500Z
-DTEND:20261221T101500Z
-SUMMARY:Иностранный язык
-LOCATION:Альфа 5.5
 DESCRIPTION:ИОП-ИТ-25/2 · Половникова Наталья Ан
- атольевна\nПрактические занятия\n
+ атольевна\nЗачет\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
-DESCRIPTION:Иностранный язык
+DESCRIPTION:Языковой клуб
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:5b13e85055e7f4410682@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T120500Z
-DTEND:20261221T132500Z
-SUMMARY:Объектно-ориентированное программи
- рование (Информатика)
-LOCATION:1-07-12.Бета 4.1 (комп)
-DESCRIPTION:ИОП-ИТ-25/2 · Богданов Алексей Алекс
- андрович\nПрактические занятия\n
+UID:16a4c7b68834206f6859@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270114T134000Z
+DTEND:20270114T150000Z
+SUMMARY:Олимпиадная математика
+LOCATION:Альфа 5.11
+DESCRIPTION:ИОП-ИТ-25/2 · Евтухов Анатолий Дмитр
+ иевич\nЗачет\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
-DESCRIPTION:Объектно-ориентированное програм
- мирование (Информатика)
+DESCRIPTION:Олимпиадная математика
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2b31ca9070eba20a7a17@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261221T134000Z
-DTEND:20261221T150000Z
+UID:7e02b4cd0915580f806d@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270115T103000Z
+DTEND:20270115T115000Z
 SUMMARY:Дискретная математика
-LOCATION:Альфа 5.5
+LOCATION:1.32К_3
 DESCRIPTION:ИОП-ИТ-25/2 · Кручинин Дмитрий Влади
- мирович\nПрактические занятия\n
+ мирович\nЭкзамен\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
@@ -115,14 +100,29 @@ DESCRIPTION:Дискретная математика
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:b94e2e55b2d8563e0091@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261222T054500Z
-DTEND:20261222T070500Z
+UID:6f00d28a77d358a1794c@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270115T120500Z
+DTEND:20270115T132500Z
+SUMMARY:Дискретная математика
+LOCATION:1.32К_3
+DESCRIPTION:ИОП-ИТ-25/2 · Кручинин Дмитрий Влади
+ мирович\nЭкзамен\n
+BEGIN:VALARM
+TRIGGER:-PT10M
+ACTION:DISPLAY
+DESCRIPTION:Дискретная математика
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ebbec0dc4904159835d5@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270115T134000Z
+DTEND:20270115T150000Z
 SUMMARY:Спецкурс по физике
-LOCATION:1.24К_11
+LOCATION:Альфа 5.7
 DESCRIPTION:ИОП-ИТ-25/2 · Воронов Артем Владимир
- ович\nПрактические занятия\n
+ ович\nЗачет\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
@@ -130,363 +130,18 @@ DESCRIPTION:Спецкурс по физике
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:adf276b4ff16fdd8612d@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261222T072000Z
-DTEND:20261222T084000Z
-SUMMARY:Линейная алгебра и аналитическая ге
- ометрия (Математика)
-LOCATION:19-3К_19
-DESCRIPTION:ИОП-ИТ-25/2 · Кузнецов Сергей Борисо
- вич\nЛекции\n
+UID:f9dee40450d5a2beea42@sirius-wiki
+DTSTAMP:20261227T210400Z
+DTSTART:20270116T072000Z
+DTEND:20270116T084000Z
+SUMMARY:Литературный клуб
+LOCATION:1\,29К_6
+DESCRIPTION:ИОП-ИТ-25/2 · Титенок Елена Александ
+ ровна\nЗачет\n
 BEGIN:VALARM
 TRIGGER:-PT10M
 ACTION:DISPLAY
-DESCRIPTION:Линейная алгебра и аналитическая 
- геометрия (Математика)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:78d59bccd42e2011aafd@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261222T085500Z
-DTEND:20261222T101500Z
-SUMMARY:Линейная алгебра и аналитическая ге
- ометрия (Математика)
-LOCATION:1.3К_5
-DESCRIPTION:ИОП-ИТ-25/2 · Кузнецов Сергей Борисо
- вич\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Линейная алгебра и аналитическая 
- геометрия (Математика)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:6cb0d787a827067f86af@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261222T120500Z
-DTEND:20261222T132500Z
-SUMMARY:Литература
-LOCATION:Альфа 5.5
-DESCRIPTION:ИОП-ИТ-25/2 · Ковригина Марина Алекс
- андровна\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Литература
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:fada5f4152071874a65d@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261222T134000Z
-DTEND:20261222T150000Z
-SUMMARY:Современные социальные науки (Общес
- твознание)
-LOCATION:Альфа 5.7
-DESCRIPTION:ИОП-ИТ-25/2 · Галявиев Нияз Рамилеви
- ч\nЛекции\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Современные социальные науки (Общ
- ествознание)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:5fe1ed21384e1126e1e3@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261223T072000Z
-DTEND:20261223T084000Z
-SUMMARY:Объектно-ориентированное программи
- рование (Информатика)
-LOCATION:Альфа 5.10
-DESCRIPTION:ИОП-ИТ-25/2 · Богданов Алексей Алекс
- андрович\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Объектно-ориентированное програм
- мирование (Информатика)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:b73d9004e1f909a0aa53@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261223T103000Z
-DTEND:20261223T115000Z
-SUMMARY:Объектно-ориентированное программи
- рование (Информатика)
-LOCATION:Альфа 5.10
-DESCRIPTION:ИОП-ИТ-25/2 · Богданов Алексей Алекс
- андрович\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Объектно-ориентированное програм
- мирование (Информатика)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:a787fbd1788aeab48f97@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261223T120500Z
-DTEND:20261223T132500Z
-SUMMARY:Элективные дисциплины по физическо
- й культуре и спорту (Физическая культур
- а)
-LOCATION:ЛД "Айсберг"
-DESCRIPTION:ИОП-ИТ-25/2 · Басков Егор Петрович\nЛ
- екции\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Элективные дисциплины по физичес
- кой культуре и спорту (Физическая культ
- ура)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:8cd0d09250a316672e1e@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261223T151500Z
-DTEND:20261223T163500Z
-SUMMARY:Элективные дисциплины по физическо
- й культуре и спорту (Физическая культур
- а)
-LOCATION:ЛД "Айсберг"
-DESCRIPTION:ИОП-ИТ-25/2 · Басков Егор Петрович\nП
- рактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Элективные дисциплины по физичес
- кой культуре и спорту (Физическая культ
- ура)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:5aca0763534bb3edda72@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261224T054500Z
-DTEND:20261224T070500Z
-SUMMARY:Математический анализ (Математика)
-LOCATION:1\,34К_1
-DESCRIPTION:ИОП-ИТ-25/2 · Гонгапшев Астемир Султ
- анович\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Математический анализ (Математик
- а)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:3b53f0f25336a0e8964f@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261224T072000Z
-DTEND:20261224T084000Z
-SUMMARY:Русский язык
-LOCATION:Альфа 5.2
-DESCRIPTION:ИОП-ИТ-25/2 · Ковригина Марина Алекс
- андровна\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Русский язык
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:1a2bef43567c32b71ea3@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261224T103000Z
-DTEND:20261224T115000Z
-SUMMARY:Химия
-LOCATION:ЛК
-DESCRIPTION:ИОП-ИТ-25/2 · Шабунина Ольга Владими
- ровна\nЛабораторные занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Химия
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:6baa82b5fc1819654e88@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261224T120500Z
-DTEND:20261224T132500Z
-SUMMARY:Химия
-LOCATION:ЛК
-DESCRIPTION:ИОП-ИТ-25/2 · Шабунина Ольга Владими
- ровна\nЛабораторные занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Химия
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:63dea0b6e9e6f3b177f7@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261225T054500Z
-DTEND:20261225T070500Z
-SUMMARY:Математический анализ (Математика)
-LOCATION:19-3К_19
-DESCRIPTION:ИОП-ИТ-25/2 · Почекутов Дмитрий Юрье
- вич\nЛекции\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Математический анализ (Математик
- а)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:507cdda3410789ca026c@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261225T120500Z
-DTEND:20261225T132500Z
-SUMMARY:Иностранный язык
-LOCATION:1.10.1.10. К_Гринатом
-DESCRIPTION:ИОП-ИТ-25/2 · Карагозян Лиана Дигран
- овна\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Иностранный язык
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:612fe3f28b5bb3404a16@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261225T120500Z
-DTEND:20261225T132500Z
-SUMMARY:Иностранный язык
-LOCATION:1.33К_2
-DESCRIPTION:ИОП-ИТ-25/2 · \nПрактические занятия\
- n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Иностранный язык
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:44e0387b2a3b8630cd3b@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261225T120500Z
-DTEND:20261225T132500Z
-SUMMARY:Иностранный язык
-LOCATION:1.3К_5
-DESCRIPTION:ИОП-ИТ-25/2 · Половникова Наталья Ан
- атольевна\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Иностранный язык
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:63bcc242546379271d3c@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261225T134000Z
-DTEND:20261225T150000Z
-SUMMARY:Физика
-LOCATION:Альфа 5.2
-DESCRIPTION:ИОП-ИТ-25/2 · Москаленский Александ
- р Ефимович\nПрактические занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Физика
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:55e62972605b6d86ad3a@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261226T054500Z
-DTEND:20261226T070500Z
-SUMMARY:Проектно-исследовательская работа
-LOCATION:Хакатон
-DESCRIPTION:ИОП-ИТ-25/2 · Чубатов Андрей Алексее
- вич\, Семенов Михаил Евгеньевич\nПрактич
- еские занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Проектно-исследовательская работ
- а
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:6163aab75b408ce6cc5a@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261226T072000Z
-DTEND:20261226T084000Z
-SUMMARY:Проектно-исследовательская работа
-LOCATION:Хакатон
-DESCRIPTION:ИОП-ИТ-25/2 · Чубатов Андрей Алексее
- вич\, Семенов Михаил Евгеньевич\nПрактич
- еские занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Проектно-исследовательская работ
- а
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:fde066bd31f1cd58b124@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261226T085500Z
-DTEND:20261226T101500Z
-SUMMARY:Проектно-исследовательская работа
-LOCATION:Хакатон
-DESCRIPTION:ИОП-ИТ-25/2 · Чубатов Андрей Алексее
- вич\, Семенов Михаил Евгеньевич\nПрактич
- еские занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Проектно-исследовательская работ
- а
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:c80979ba83c69051661f@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261226T120500Z
-DTEND:20261226T132500Z
-SUMMARY:Проектно-исследовательская работа
-LOCATION:Хакатон
-DESCRIPTION:ИОП-ИТ-25/2 · Чубатов Андрей Алексее
- вич\, Семенов Михаил Евгеньевич\nПрактич
- еские занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Проектно-исследовательская работ
- а
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:06c5186af748ed58cfa7@sirius-wiki
-DTSTAMP:20261227T164106Z
-DTSTART:20261226T134000Z
-DTEND:20261226T150000Z
-SUMMARY:Проектно-исследовательская работа
-LOCATION:Хакатон
-DESCRIPTION:ИОП-ИТ-25/2 · Чубатов Андрей Алексее
- вич\, Семенов Михаил Евгеньевич\nПрактич
- еские занятия\n
-BEGIN:VALARM
-TRIGGER:-PT10M
-ACTION:DISPLAY
-DESCRIPTION:Проектно-исследовательская работ
- а
+DESCRIPTION:Литературный клуб
 END:VALARM
 END:VEVENT
 END:VCALENDAR
